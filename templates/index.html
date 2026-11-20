@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <form method="GET" action="{{ url_for('home') }}">
+        <input type="text" name="search" placeholder="Search tags..." value="{{ request.args.get('search', '') }}">
+        <button type="submit">Search</button>
+        {% if request.args.get('search') %}
+            <a href="{{ url_for('home') }}">Clear</a>
+        {% endif %}
+    </form>
+
+    <div class="grid">
+        {% for post in posts %}
+            <a href="{{ url_for('view_post', post_id=post.id) }}">
+                <img src="{{ url_for('static', filename='uploads/' ~ post.image_url) }}" alt="{{ post.title }}">
+            </a>
+        {% else %}
+            <p>No posts found.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
