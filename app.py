@@ -6,6 +6,10 @@ from werkzeug.utils import secure_filename
 from pathlib import Path
 from uuid import uuid4
 import os
+from dotenv import load_dotenv
+
+# Load SECRET_KEY from a local .env file (if present) into the environment
+load_dotenv()
 
 # Initialize the Flask application
 app = Flask(__name__)

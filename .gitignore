@@ -6,5 +6,6 @@ __pycache__/
 .DS_Store
 static/uploads/*
 result
+.env
 .envrc
 .direnv

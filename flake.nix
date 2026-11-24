@@ -13,6 +13,7 @@
         ps."flask-sqlalchemy"
         ps."flask-login"
         ps.werkzeug
+        ps.python-dotenv
       ]);
       
       extraPackages = with pkgs; [
