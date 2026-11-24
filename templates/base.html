@@ -3,6 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <title>DrizzleBooru</title>
+    <style>
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .grid a {
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+        }
+
+        .grid img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+
+        .post-image {
+            width: 800px;
+            height: 600px;
+            max-width: 100%;
+            display: block;
+            object-fit: contain;
+        }
+
+        .post-layout {
+            display: grid;
+            grid-template-columns: 200px minmax(0, 800px);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .post-layout main {
+            min-width: 0;
+        }
+    </style>
 </head>
 <body>
     <nav>
