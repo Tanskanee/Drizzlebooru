@@ -1,0 +1,9 @@
+services:
+  drizzlebooru:
+    image: drizzlebooru
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./static:/app/static
+      - ./instance:/app/instance
