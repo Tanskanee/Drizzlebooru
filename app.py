@@ -6,6 +6,7 @@ from werkzeug.utils import secure_filename
 from pathlib import Path
 from uuid import uuid4
 import os
+import argparse
 from dotenv import load_dotenv
 
 # Load SECRET_KEY from a local .env file (if present) into the environment
@@ -190,4 +191,8 @@ def logout():
 
 # Run the app
 if __name__ == "__main__":
-    app.run()
+    parser = argparse.ArgumentParser(description="Run the Drizzlebooru Flask app.")
+    parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=5000, help="Port to listen on (default: 5000)")
+    args = parser.parse_args()
+    app.run(host=args.host, port=args.port)
