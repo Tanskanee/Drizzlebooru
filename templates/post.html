@@ -11,6 +11,15 @@
                     <a>No tags available.</a>
                 {% endfor %}
             </div>
+            {% if current_user.is_authenticated %}
+                <button type="button" onclick="document.getElementById('edit-tags').style.display = 'block';">
+                    Edit Tags
+                </button>
+                <form id="edit-tags" method="POST" action="{{ url_for('edit_tags', post_id=post.id) }}" style="display: none;">
+                    <input type="text" name="tags" value="{{ tags|map(attribute='name')|join(', ') }}" placeholder="comma, separated, tags">
+                    <button type="submit">Apply</button>
+                </form>
+            {% endif %}
             <hr>
             <p><small>Uploaded by: <strong>{{ post.uploader.username }}</strong></small></p>
         </aside>

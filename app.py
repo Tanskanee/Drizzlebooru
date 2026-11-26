@@ -141,6 +141,35 @@ def view_post(post_id):
         tags=post.tags
     )
 
+@app.route("/post/<int:post_id>/edit-tags", methods=["POST"])
+@login_required
+def edit_tags(post_id):
+    post = db.get_or_404(Post, post_id)
+    tags_input = request.form.get("tags", "")
+
+    # Replace the post's tags with the new set
+    post.tags.clear()
+
+    for tag_name in tags_input.split(","):
+        tag_name = tag_name.strip()
+        if not tag_name:
+            continue
+
+        if len(tag_name) > 50:
+            flash(f"Tag '{tag_name}' is too long! Maximum length is 50 characters.")
+            continue
+
+        tag = Tag.query.filter_by(name=tag_name).first()
+        if tag is None:
+            tag = Tag(name=tag_name)
+            db.session.add(tag)
+
+        post.tags.append(tag)
+
+    db.session.commit()
+    flash("Tags updated!")
+    return redirect(url_for("view_post", post_id=post.id))
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
