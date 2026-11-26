@@ -82,7 +82,8 @@ def upload():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         uploaded_file = request.files.get("file")
-        tags = request.form.get("tags", "").split(",")  # Assuming tags are comma-separated
+        # Tags are separated by spaces and/or commas
+        tags = request.form.get("tags", "").replace(",", " ").split()
 
         if not uploaded_file or not title:
             flash("Title and file are required!")
@@ -150,7 +151,7 @@ def edit_tags(post_id):
     # Replace the post's tags with the new set
     post.tags.clear()
 
-    for tag_name in tags_input.split(","):
+    for tag_name in tags_input.replace(",", " ").split():
         tag_name = tag_name.strip()
         if not tag_name:
             continue
