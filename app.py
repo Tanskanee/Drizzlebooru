@@ -171,6 +171,20 @@ def edit_tags(post_id):
     flash("Tags updated!")
     return redirect(url_for("view_post", post_id=post.id))
 
+@app.route("/post/<int:post_id>/delete", methods=["POST"])
+@login_required
+def delete_post(post_id):
+    post = db.get_or_404(Post, post_id)
+
+    # Remove the image file from disk
+    image_path = UPLOAD_FOLDER / post.image_url
+    if image_path.exists():
+        image_path.unlink()
+
+    db.session.delete(post)
+    db.session.commit()
+    return redirect(url_for("home"))
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
