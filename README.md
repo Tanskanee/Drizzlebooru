@@ -23,45 +23,83 @@ DrizzleBooru is a lightweight image gallery and tagging application built with F
 
 ## Getting Started
 
-### 1. Clone the repository
+### Clone the repository
 
-```powershell
+```bash
 git clone https://github.com/<your-username>/Drizzlebooru.git
 cd Drizzlebooru
 ```
 
-### 2. Create and activate a virtual environment
+### Container
 
-```powershell
+The container will automatically generate the secret key on each invocation, so
+you won't need to generate it yourself.
+
+#### Run the container
+
+```bash
+docker compose up
+```
+
+Replace "docker" with "podman" depending on which one you have installed or want
+to use.
+
+### Traditional
+
+If you use Nix, you can skip venv creation and drop into a development shell
+with the required dependencies with:
+
+```bash
+nix develop .
+```
+
+#### Create and activate a virtual environment
+
+```bash
 python -m venv venv
+
+# Linux
+source ./venv/bin/activate
+
+# Windows (PowerShell)
 .\venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+#### Install dependencies
 
-```powershell
+```bash
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure the secret key
-
-Generate a secret key:
-
-```powershell
-python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-Set the generated value for the current PowerShell session:
-
-```powershell
-$env:SECRET_KEY = "replace-with-your-generated-secret"
-```
+#### Configure the secret key
 
 The application will not start without `SECRET_KEY`.
 
-### 5. Start the application
+Generate a secret key:
 
-```powershell
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Set the generated value for the current session:
+
+```bash
+# Linux
+SECRET_KEY="replace-with-your-generated-secret"
+
+# Windows
+$env:SECRET_KEY = "replace-with-your-generated-secret"
+```
+
+Or set it in the .env file:
+```.env
+SECRET_KEY="replace-with-your-generated-secret"
+
+```
+
+#### Start the application
+
+```bash
 python app.py
 ```
 
