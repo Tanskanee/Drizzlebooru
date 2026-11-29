@@ -11,7 +11,7 @@
                     <a>No tags available.</a>
                 {% endfor %}
             </div>
-            {% if current_user.is_authenticated %}
+            {% if current_user.is_authenticated and current_user.id == post.user_id %}
                 <button type="button" onclick="document.getElementById('edit-tags').style.display = 'block';">
                     Edit Tags
                 </button>

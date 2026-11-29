@@ -146,6 +146,11 @@ def view_post(post_id):
 @login_required
 def edit_tags(post_id):
     post = db.get_or_404(Post, post_id)
+
+    if post.user_id != current_user.id:
+        flash("Only the uploader can edit this post.")
+        return redirect(url_for("view_post", post_id=post.id)), 403
+
     tags_input = request.form.get("tags", "")
 
     # Replace the post's tags with the new set
@@ -175,6 +180,10 @@ def edit_tags(post_id):
 @login_required
 def delete_post(post_id):
     post = db.get_or_404(Post, post_id)
+
+    if post.user_id != current_user.id:
+        flash("Only the uploader can delete this post.")
+        return redirect(url_for("view_post", post_id=post.id)), 403
 
     # Remove the image file from disk
     image_path = UPLOAD_FOLDER / post.image_url
