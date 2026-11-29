@@ -1,0 +1,335 @@
+:root {
+    color-scheme: light dark;
+
+    --bg: light-dark(#eef3f0, #141b18);
+    --surface: light-dark(#ffffff, #1c2622);
+    --surface-2: light-dark(#e3ebe6, #25322d);
+    --border: light-dark(#ccd8d1, #33433c);
+    --text: light-dark(#1c2723, #dce6e1);
+    --muted: light-dark(#5b6e64, #8fa398);
+    --accent: #578676;
+    --accent-text: light-dark(#3f6a5a, #8dbfab);
+    --accent-ink: #ffffff;
+    --danger: light-dark(#b8433a, #e0786f);
+    --radius: 6px;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+a {
+    color: var(--accent-text);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+h2 {
+    margin: 0 0 16px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+h3 {
+    margin: 32px 0 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 0 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+nav a,
+nav button {
+    padding: 14px 12px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+nav a:hover,
+nav button:hover {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.theme-toggle {
+    margin-left: auto;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+}
+
+.flashes {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+}
+
+.flashes li {
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+}
+
+.container form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+}
+
+.container > form[method="GET"] {
+    flex-direction: row;
+    align-items: center;
+    max-width: 560px;
+    margin-bottom: 24px;
+}
+
+.container > form[method="GET"] input {
+    flex: 1;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="file"] {
+    width: 100%;
+    padding: 9px 11px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+input::placeholder {
+    color: var(--muted);
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 6px 12px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+    cursor: pointer;
+}
+
+button {
+    padding: 9px 16px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    border-color: var(--muted);
+}
+
+.container form button[type="submit"] {
+    align-self: flex-start;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+
+.container form button[type="submit"]:hover {
+    filter: brightness(1.08);
+}
+
+button.danger,
+.container form button[type="submit"].danger {
+    background: transparent;
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+button.danger:hover {
+    background: var(--danger);
+    color: var(--bg);
+    filter: none;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.grid a {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.grid a:hover,
+.grid a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.grid img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.grid p {
+    grid-column: 1 / -1;
+    color: var(--muted);
+}
+
+.post-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 800px);
+    gap: 24px;
+    align-items: start;
+}
+
+.post-layout main {
+    min-width: 0;
+}
+
+.post-layout aside {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.post-layout aside h3 {
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+}
+
+.post-layout aside form {
+    max-width: none;
+    margin-top: 10px;
+}
+
+.post-layout aside > button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.tag {
+    display: block;
+    padding: 2px 0;
+    overflow-wrap: anywhere;
+}
+
+.post-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 600px;
+    object-fit: contain;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.post-layout main h2 {
+    margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+    .container {
+        padding: 16px 14px 40px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 8px;
+    }
+
+    .post-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .post-image {
+        max-height: 70vh;
+    }
+
+    .post-layout main {
+        order: -1;
+    }
+}

@@ -2,45 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DrizzleBooru</title>
-    <style>
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 10px;
-        }
-
-        .grid a {
-            aspect-ratio: 1 / 1;
-            overflow: hidden;
-        }
-
-        .grid img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-        }
-
-        .post-image {
-            width: 800px;
-            height: 600px;
-            max-width: 100%;
-            display: block;
-            object-fit: contain;
-        }
-
-        .post-layout {
-            display: grid;
-            grid-template-columns: 200px minmax(0, 800px);
-            gap: 20px;
-            align-items: start;
-        }
-
-        .post-layout main {
-            min-width: 0;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("theme");
+                if (saved === "light" || saved === "dark") {
+                    document.documentElement.setAttribute("data-theme", saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <nav>
@@ -55,6 +29,7 @@
             <a href="{{ url_for('login') }}">Login</a>
             <a href="{{ url_for('register') }}">Register</a>
         {% endif %}
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch between light and dark mode"></button>
     </nav>
     <div class="container">
         {% with messages = get_flashed_messages() %}
@@ -68,4 +43,30 @@
         {% endwith %}
         {% block content %}{% endblock %}
     </div>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var button = document.getElementById("theme-toggle");
+            var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+            function currentTheme() {
+                return root.getAttribute("data-theme") || (systemDark.matches ? "dark" : "light");
+            }
+
+            function updateLabel() {
+                button.textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode";
+            }
+
+            button.addEventListener("click", function () {
+                var next = currentTheme() === "dark" ? "light" : "dark";
+                root.setAttribute("data-theme", next);
+                try { localStorage.setItem("theme", next); } catch (e) {}
+                updateLabel();
+            });
+
+            systemDark.addEventListener("change", updateLabel);
+            updateLabel();
+        })();
+    </script>
 </body>
+</html>
