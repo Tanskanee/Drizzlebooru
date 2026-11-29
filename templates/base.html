@@ -50,6 +50,7 @@
             <form method="POST" action="{{ url_for('logout') }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to log out?');">
                 <button type="submit">Logout</button>
             </form>
+            <a href="{{ url_for('user_management') }}">User Management</a>
         {% else %}
             <a href="{{ url_for('login') }}">Login</a>
             <a href="{{ url_for('register') }}">Register</a>

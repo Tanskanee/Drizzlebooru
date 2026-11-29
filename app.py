@@ -233,6 +233,63 @@ def logout():
     logout_user()
     return redirect(url_for("home"))
 
+@app.route("/user-management", methods=["GET", "POST"])
+@login_required
+def user_management():
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "change_password":
+            current_password = request.form.get("current_password")
+            new_password = request.form.get("new_password")
+            confirm_password = request.form.get("confirm_password")
+
+            if not current_password or not new_password or not confirm_password:
+                return "All fields are required.", 400
+
+            if new_password != confirm_password:
+                return "New password and confirmation do not match.", 400
+
+            if not current_user.check_password(current_password):
+                return "Current password is incorrect.", 400
+
+            current_user.set_password(new_password)
+            db.session.commit()
+            return redirect(url_for("user_management"))
+
+        elif action == "change_username":
+            new_username = request.form.get("new_username")
+
+            if not new_username:
+                return "Username is required.", 400
+
+            if len(new_username) < 3 or len(new_username) > 20:
+                return "Username must be between 3 and 20 characters.", 400
+
+            if User.query.filter_by(username=new_username).first():
+                return "Username already exists!", 400
+
+            current_user.username = new_username
+            db.session.commit()
+            return redirect(url_for("user_management"))
+
+        elif action == "delete":
+            password = request.form.get("current_password")
+
+            if not password:
+                return "Password is required.", 400
+
+            if not current_user.check_password(password):
+                return "Password is incorrect.", 400
+
+            db.session.delete(current_user)
+            db.session.commit()
+            logout_user()
+            return redirect(url_for("home"))
+
+        # Handle user management actions here (e.g., delete user, change password)
+        pass
+    return render_template("userManagement.html", user=current_user)
+
 # Run the app
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run the Drizzlebooru Flask app.")
