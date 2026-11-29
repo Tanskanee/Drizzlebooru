@@ -165,8 +165,8 @@ def view_post(post_id):
 def edit_tags(post_id):
     post = db.get_or_404(Post, post_id)
 
-    if post.user_id != current_user.id:
-        flash("Only the uploader can edit this post.")
+    if post.user_id != current_user.id and not current_user.is_admin:
+        flash("Only the uploader or an admin can edit this post.")
         return redirect(url_for("view_post", post_id=post.id)), 403
 
     tags_input = request.form.get("tags", "")
@@ -199,8 +199,8 @@ def edit_tags(post_id):
 def delete_post(post_id):
     post = db.get_or_404(Post, post_id)
 
-    if post.user_id != current_user.id:
-        flash("Only the uploader can delete this post.")
+    if post.user_id != current_user.id and not current_user.is_admin:
+        flash("Only the uploader or an admin can delete this post.")
         return redirect(url_for("view_post", post_id=post.id)), 403
 
     # Remove the image file from disk
