@@ -34,6 +34,7 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(256), nullable=False)
+    is_admin = db.Column(db.Boolean, nullable=False, default=False)
     posts = db.relationship('Post', backref='uploader', lazy=True)
 
     def set_password(self, password):
@@ -55,6 +56,23 @@ class Tag(db.Model):
 
 with app.app_context():
     db.create_all()  # Create the database tables if they don't exist
+
+    # Admin bootstrap: the app requires an admin account.
+    # If none does, create the 'admin' account with
+    # ADMIN_INITIAL_PASSWORD as the password.
+    if not User.query.filter_by(is_admin=True).first():
+        admin_password = os.environ.get("ADMIN_INITIAL_PASSWORD")
+        if not admin_password:
+            raise RuntimeError(
+                "No admin account exists and ADMIN_INITIAL_PASSWORD is not set. "
+                "Set the variable and restart to create the initial admin."
+            )
+        admin = User(username="admin")
+        admin.set_password(admin_password)
+        admin.is_admin = True
+        db.session.add(admin)
+        db.session.commit()
+        print("Created initial admin account 'admin'.")
 
 @login_manager.user_loader
 def load_user(user_id):

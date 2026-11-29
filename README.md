@@ -35,6 +35,11 @@ cd Drizzlebooru
 The container will automatically generate the secret key on each invocation, so
 you won't need to generate it yourself.
 
+The app creates an `admin` user from the `ADMIN_INITIAL_PASSWORD` value in
+`compose.yml` and refuses to start if it is missing. The sample value
+(`change-me`) is there for convenience. Replace it with a password you will
+remember.
+
 #### Run the container
 
 ```bash
@@ -94,8 +99,12 @@ $env:SECRET_KEY = "replace-with-your-generated-secret"
 Or set it in the .env file:
 ```.env
 SECRET_KEY="replace-with-your-generated-secret"
-
+ADMIN_INITIAL_PASSWORD="change-me"
 ```
+
+`ADMIN_INITIAL_PASSWORD` is mandatory: the app creates an `admin` user with that
+password and fails to start if the variable is missing and no admin account
+exists yet.
 
 #### Start the application
 
