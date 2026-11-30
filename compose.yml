@@ -2,6 +2,7 @@ services:
   drizzlebooru:
     image: drizzlebooru
     build: .
+    dockerfile: Containerfile
     ports:
       - "5000:5000"
     environment:
