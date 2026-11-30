@@ -6,8 +6,8 @@ from uuid import uuid4
 import os
 import argparse
 from dotenv import load_dotenv
-from models import db, Post, Tag, User
-from services import (
+from core.models import db, Post, Tag, User
+from core.services import (
     PermissionDeniedError,
     PostNotFoundError,
     replace_post_tags,

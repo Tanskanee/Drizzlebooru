@@ -122,9 +122,10 @@ The app is normally available at `http://127.0.0.1:5000`.
 
 ```text
 app.py                 Flask application and routes
-models.py              SQLAlchemy database and models
-repository.py          Database queries
-services.py            Business logic for post tag editing
+core/                  Application package
+  models.py              SQLAlchemy database and models
+  repository.py          Database queries
+  services.py            Business logic for post tag editing
 instance/booru.db      SQLite database
 static/uploads/        Uploaded image files
 templates/             Jinja HTML templates

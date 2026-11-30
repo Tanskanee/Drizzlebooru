@@ -1,4 +1,4 @@
-from models import Post, Tag, db
+from .models import Post, Tag, db
 
 
 def get_post(post_id):

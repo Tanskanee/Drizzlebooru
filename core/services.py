@@ -1,4 +1,4 @@
-import repository
+from . import repository
 
 
 class PostNotFoundError(Exception):

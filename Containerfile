@@ -9,7 +9,7 @@ COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
 COPY app.py ./
-COPY models.py repository.py services.py ./
+COPY core/ ./core/
 COPY templates ./templates
 
 COPY container-resources/entrypoint.sh /entrypoint.sh
