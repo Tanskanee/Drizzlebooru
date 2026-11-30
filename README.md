@@ -106,6 +106,10 @@ ADMIN_INITIAL_PASSWORD="change-me"
 password and fails to start if the variable is missing and no admin account
 exists yet.
 
+The database defaults to SQLite at `instance/booru.db`. You can optionally set
+`DATABASE_URL` to a SQLAlchemy database URL; using a different database may
+require installing its Python driver.
+
 #### Start the application
 
 ```bash
@@ -117,7 +121,10 @@ The app is normally available at `http://127.0.0.1:5000`.
 ## Project Structure
 
 ```text
-app.py                 Flask application and database models
+app.py                 Flask application and routes
+models.py              SQLAlchemy database and models
+repository.py          Database queries
+services.py            Business logic for post tag editing
 instance/booru.db      SQLite database
 static/uploads/        Uploaded image files
 templates/             Jinja HTML templates

@@ -1,13 +1,17 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
-from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
-from werkzeug.security import generate_password_hash, check_password_hash
+from flask import Flask, abort, render_template, request, redirect, url_for, flash
+from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.utils import secure_filename
 from pathlib import Path
 from uuid import uuid4
 import os
 import argparse
 from dotenv import load_dotenv
+from models import db, Post, Tag, User
+from services import (
+    PermissionDeniedError,
+    PostNotFoundError,
+    replace_post_tags,
+)
 
 # Load SECRET_KEY from a local .env file (if present) into the environment
 load_dotenv()
@@ -20,39 +24,13 @@ if not secret_key:
     raise RuntimeError("SECRET_KEY environment variable is not set. Please set it before running the application.") 
 app.config['SECRET_KEY'] = secret_key
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # Limit upload size to 16MB    
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///booru.db'
-
-db = SQLAlchemy(app)
-post_tags = db.Table('post_tags',
-    db.Column('post_id', db.Integer, db.ForeignKey('post.id'), primary_key=True),
-    db.Column('tag_id', db.Integer, db.ForeignKey('tag.id'), primary_key=True)
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
+    "DATABASE_URL", "sqlite:///booru.db"
 )
+
+db.init_app(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login' # Set the login view for unauthorized users
-
-class User(UserMixin, db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), unique=True, nullable=False)
-    password = db.Column(db.String(256), nullable=False)
-    is_admin = db.Column(db.Boolean, nullable=False, default=False)
-    posts = db.relationship('Post', backref='uploader', lazy=True)
-
-    def set_password(self, password):
-        self.password = generate_password_hash(password)
-
-    def check_password(self, password):
-        return check_password_hash(self.password, password)
-
-class Post(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(100), nullable=False)
-    image_url = db.Column(db.String(200), nullable=False)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-
-class Tag(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), unique=True, nullable=False)
-    posts = db.relationship('Post', secondary='post_tags', backref='tags')
 
 with app.app_context():
     db.create_all()  # Create the database tables if they don't exist
@@ -163,36 +141,24 @@ def view_post(post_id):
 @app.route("/post/<int:post_id>/edit-tags", methods=["POST"])
 @login_required
 def edit_tags(post_id):
-    post = db.get_or_404(Post, post_id)
-
-    if post.user_id != current_user.id and not current_user.is_admin:
+    try:
+        skipped_tags = replace_post_tags(
+            post_id,
+            request.form.get("tags", ""),
+            current_user.id,
+            current_user.is_admin,
+        )
+    except PostNotFoundError:
+        abort(404)
+    except PermissionDeniedError:
         flash("Only the uploader or an admin can edit this post.")
-        return redirect(url_for("view_post", post_id=post.id)), 403
+        return redirect(url_for("view_post", post_id=post_id)), 403
 
-    tags_input = request.form.get("tags", "")
+    for tag_name in skipped_tags:
+        flash(f"Tag '{tag_name}' is too long! Maximum length is 50 characters.")
 
-    # Replace the post's tags with the new set
-    post.tags.clear()
-
-    for tag_name in tags_input.replace(",", " ").split():
-        tag_name = tag_name.strip()
-        if not tag_name:
-            continue
-
-        if len(tag_name) > 50:
-            flash(f"Tag '{tag_name}' is too long! Maximum length is 50 characters.")
-            continue
-
-        tag = Tag.query.filter_by(name=tag_name).first()
-        if tag is None:
-            tag = Tag(name=tag_name)
-            db.session.add(tag)
-
-        post.tags.append(tag)
-
-    db.session.commit()
     flash("Tags updated!")
-    return redirect(url_for("view_post", post_id=post.id))
+    return redirect(url_for("view_post", post_id=post_id))
 
 @app.route("/post/<int:post_id>/delete", methods=["POST"])
 @login_required
