@@ -73,7 +73,7 @@ UPLOAD_FOLDER = Path(app.static_folder) / "uploads"
 @app.route("/")
 def home():
     search = request.args.get("search", "").strip()
-    query = Post.query
+    query = Post.query.order_by(Post.id.desc())
 
     if search:
         query = query.filter(Post.tags.any(Tag.name.ilike(f"%{search}%")))
