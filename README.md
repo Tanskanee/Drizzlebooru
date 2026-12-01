@@ -22,6 +22,10 @@ DrizzleBooru is a lightweight image gallery and tagging application built with F
 - SQLite
 - HTML and Jinja templates
 
+## Security
+
+See: SECURITY.md
+
 ## Getting Started
 
 ### Clone the repository
