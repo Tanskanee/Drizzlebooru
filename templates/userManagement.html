@@ -9,6 +9,7 @@
     <form method="POST" action="{{ url_for('user_management') }}"      
           onsubmit="return confirm('Change your password?');">
         
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="change_password">
 
         <label>
@@ -35,6 +36,7 @@
     <h3>Change username</h3>
     <form method="POST" action="{{ url_for('user_management') }}"
           onsubmit="return confirm('Change your username?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="change_username">
 
         <label>
@@ -49,6 +51,7 @@
     <h3>Delete account</h3>
     <form method="POST" action="{{ url_for('user_management') }}"
         onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="action" value="delete">
 
         <label>

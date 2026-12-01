@@ -3,6 +3,7 @@
 {% block content %}
     <h2>Upload post</h2>
     <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="file">Choose a file to upload:</label>
         <input type="file" id="file" name="file" required>
         <label for="title">Title:</label>

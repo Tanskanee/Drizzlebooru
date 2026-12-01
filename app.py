@@ -1,5 +1,6 @@
 from flask import Flask, abort, render_template, request, redirect, url_for, flash
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
+from flask_wtf import CSRFProtect
 from werkzeug.utils import secure_filename
 from pathlib import Path
 from uuid import uuid4
@@ -23,10 +24,19 @@ secret_key = os.environ.get("SECRET_KEY")
 if not secret_key:
     raise RuntimeError("SECRET_KEY environment variable is not set. Please set it before running the application.") 
 app.config['SECRET_KEY'] = secret_key
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # Limit upload size to 16MB    
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # Limit upload size to 16MB
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
     "DATABASE_URL", "sqlite:///booru.db"
 )
+
+# Security hardening for the session cookie.
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get(
+    "SESSION_COOKIE_SECURE", "true"
+).strip().lower() in ("1", "true", "yes")
+app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
+
+# CSRF protection for all form POSTs (requires {{ csrf_token() }} in templates).
+csrf_protect = CSRFProtect(app)
 
 db.init_app(app)
 login_manager = LoginManager(app)

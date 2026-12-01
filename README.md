@@ -18,6 +18,7 @@ DrizzleBooru is a lightweight image gallery and tagging application built with F
 - Flask
 - Flask-SQLAlchemy
 - Flask-Login
+- Flask-WTF (CSRF protection)
 - SQLite
 - HTML and Jinja templates
 
@@ -39,6 +40,11 @@ The app creates an `admin` user from the `ADMIN_INITIAL_PASSWORD` value in
 `compose.yml` and refuses to start if it is missing. The sample value
 (`change-me`) is there for convenience. Replace it with a password you will
 remember.
+
+`compose.yml` sets `SESSION_COOKIE_SECURE=false` because the container is served
+over plain HTTP for development purposes. If you put TLS in front of the app
+(e.g., reverse proxy), remove that line so the session cookie is only sent over
+HTTPS.
 
 #### Run the container
 
@@ -109,6 +115,12 @@ exists yet.
 The database defaults to SQLite at `instance/booru.db`. You can optionally set
 `DATABASE_URL` to a SQLAlchemy database URL; using a different database may
 require installing its Python driver.
+
+`SESSION_COOKIE_SECURE` (optional, default `true`) controls the `Secure` flag on
+the session cookie. Leave it on when the app is served over HTTPS. set it to
+`false` only for local development over plain HTTP (e.g., for development
+purposes), otherwise the browser will not send the session cookie and you cannot
+log in.
 
 #### Start the application
 

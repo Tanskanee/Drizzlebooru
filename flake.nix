@@ -12,6 +12,7 @@
         ps.flask
         ps."flask-sqlalchemy"
         ps."flask-login"
+        ps."flask-wtf"
         ps.werkzeug
         ps.python-dotenv
       ]);

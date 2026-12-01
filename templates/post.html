@@ -16,13 +16,14 @@
                     Edit Tags
                 </button>
                 <form id="edit-tags" method="POST" action="{{ url_for('edit_tags', post_id=post.id) }}" style="display: none;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="text" name="tags" value="{{ tags|map(attribute='name')|join(' ') }}" placeholder="space separated tags">
                     <button type="submit">Apply</button>
                 </form>
                 <button type="button" onclick="if (confirm('Are you sure you want to delete this image?')) { document.getElementById('delete-image').submit(); }">
                     Delete Image
                 </button>
-                <form id="delete-image" method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display: none;"></form>
+                <form id="delete-image" method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display: none;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
             {% endif %}
             <hr>
             <p><small>Uploaded by: <strong>{{ post.uploader.username }}</strong></small></p>
