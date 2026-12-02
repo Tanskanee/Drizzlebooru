@@ -30,9 +30,14 @@
         </aside>
 
         <main>
-            <img class="post-image"
-                 src="{{ url_for('static', filename='uploads/' ~ post.image_url) }}"
-                 alt="{{ post.title }}">
+            {% if is_video(post.image_url) %}
+            <video class="post-image" controls preload="metadata"
+                src="{{ url_for('static', filename='uploads/' ~ post.image_url) }}"></video>
+                {% else %}
+                <img class="post-image"
+                    src="{{ url_for('static', filename='uploads/' ~ post.image_url) }}"
+                    alt="{{ post.title }}">
+                {% endif %}
             <h2>{{ post.title }}</h2>
         </main>
     </div>

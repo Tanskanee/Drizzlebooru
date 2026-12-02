@@ -1,5 +1,6 @@
 from . import repository
-
+from sqlalchemy import func, select
+from core.models import db, Post, Tag
 
 class PostNotFoundError(Exception):
     pass
@@ -35,3 +36,24 @@ def replace_post_tags(post_id, tags_input, user_id, is_admin):
 
     repository.save_changes()
     return skipped_tags
+
+def get_tag_counts(posts, limit=30):
+    """Tags used by the given posts, as (name, total_post_count) pairs, most used first."""
+    post_ids = [post.id for post in posts]
+    if not post_ids:
+        return []
+
+    # Which tags appear on the posts currently shown...
+    tags_in_view = select(Tag.id).join(Tag.posts).where(Post.id.in_(post_ids))
+
+    # ...and how many posts in the whole gallery use each of them.
+    rows = (
+        db.session.query(Tag.name, func.count(Post.id))
+        .join(Tag.posts)
+        .filter(Tag.id.in_(tags_in_view))
+        .group_by(Tag.id, Tag.name)
+        .order_by(func.count(Post.id).desc(), Tag.name)
+        .limit(limit)
+        .all()
+    )
+    return [(name, count) for name, count in rows]

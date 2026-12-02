@@ -9,14 +9,37 @@
         {% endif %}
     </form>
 
-    <div class="grid">
-        {% for post in posts %}
-            <a href="{{ url_for('view_post', post_id=post.id) }}">
-                <img src="{{ url_for('static', filename='uploads/' ~ post.image_url) }}" alt="{{ post.title }}">
-            </a>
-        {% else %}
-            <p>No posts found.</p>
-        {% endfor %}
+    <div class="gallery-layout">
+        <aside class="tag-sidebar">
+            <h3>Tags</h3>
+            {% if tag_counts %}
+                <ul class="tag-list">
+                    {% for name, count in tag_counts %}
+                        <li>
+                            <a class="tag" href="{{ url_for('home', search=name) }}">{{ name }}</a>
+                            <span class="tag-count">{{ count }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No tags yet.</p>
+            {% endif %}
+        </aside>
+
+        <div class="grid">
+            {% for post in posts %}
+                <a href="{{ url_for('view_post', post_id=post.id) }}">
+                    {% if is_video(post.image_url) %}
+                        <video src="{{ url_for('static', filename='uploads/' ~ post.image_url) }}#t=1"
+                               preload="metadata" muted playsinline aria-label="{{ post.title }}"></video>
+                        <span class="media-badge">Video</span>
+                    {% else %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ post.image_url) }}" alt="{{ post.title }}">
+                    {% endif %}
+                </a>
+            {% else %}
+                <p>No posts found.</p>
+            {% endfor %}
+        </div>
     </div>
-    
 {% endblock %}

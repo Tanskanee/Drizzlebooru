@@ -11,6 +11,7 @@ from core.models import db, Post, Tag, User
 from core.services import (
     PermissionDeniedError,
     PostNotFoundError,
+    get_tag_counts,
     replace_post_tags,
 )
 
@@ -24,7 +25,10 @@ secret_key = os.environ.get("SECRET_KEY")
 if not secret_key:
     raise RuntimeError("SECRET_KEY environment variable is not set. Please set it before running the application.") 
 app.config['SECRET_KEY'] = secret_key
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # Limit upload size to 16MB
+# Largest allowed upload. Videos are much bigger than images, so the default is 100 MB;
+# override it with the MAX_UPLOAD_MB environment variable.
+MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "100"))
+app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
     "DATABASE_URL", "sqlite:///booru.db"
 )
@@ -66,8 +70,22 @@ with app.app_context():
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-ALLOWED_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.webp'}
+IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.webp'}
+VIDEO_EXTENSIONS = {'.mp4', '.webm'}  # formats every major browser can play
+ALLOWED_EXTENSIONS = IMAGE_EXTENSIONS | VIDEO_EXTENSIONS
 UPLOAD_FOLDER = Path(app.static_folder) / "uploads"
+
+
+@app.template_global()
+def is_video(filename):
+    """Templates call is_video(post.image_url) to pick <video> or <img>."""
+    return Path(filename).suffix.lower() in VIDEO_EXTENSIONS
+
+
+@app.errorhandler(413)
+def file_too_large(error):
+    flash(f"File is too large! Maximum size is {MAX_UPLOAD_MB} MB.")
+    return redirect(url_for("upload"))
 
 # Define a route for the homepage
 @app.route("/")
@@ -79,8 +97,11 @@ def home():
         query = query.filter(Post.tags.any(Tag.name.ilike(f"%{search}%")))
 
     posts = query.all()
+    tag_counts = get_tag_counts(posts)
 
-    return render_template("index.html", user=current_user, posts=posts)
+    return render_template(
+        "index.html", user=current_user, posts=posts, tag_counts=tag_counts
+    )
 
 @app.route("/upload", methods=["GET", "POST"])
 @login_required
@@ -99,7 +120,7 @@ def upload():
         file_ext = Path(filename).suffix.lower()
 
         if not filename or file_ext not in ALLOWED_EXTENSIONS:
-            flash("Invalid file type! Allowed types are: " + ", ".join(ALLOWED_EXTENSIONS))
+            flash("Invalid file type! Allowed types are: " + ", ".join(sorted(ALLOWED_EXTENSIONS)))
             return redirect(request.url)
 
         unique_filename = f"{uuid4().hex}{file_ext}"
