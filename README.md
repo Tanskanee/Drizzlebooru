@@ -141,10 +141,17 @@ app.py                 Flask application and routes
 core/                  Application package
   models.py              SQLAlchemy database and models
   repository.py          Database queries
-  services.py            Business logic for post tag editing
+  services.py            Rules for post tag editing and tag counting
 instance/booru.db      SQLite database
-static/uploads/        Uploaded image files
+static/                Static files
+  style.css            Site stylesheet
+  uploads/             Uploaded image files
 templates/             Jinja HTML templates
-venv/                  Local Python virtual environment
+  base.html            Base layout template
+  index.html           Gallery homepage
+  login.html           Login form
+  post.html            Individual post page
+  register.html        Registration form
+  upload.html          Upload form
+  userManagement.html  Account settings
 ```
-
