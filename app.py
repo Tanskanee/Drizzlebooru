@@ -94,7 +94,8 @@ def home():
     query = Post.query.order_by(Post.id.desc())
 
     if search:
-        query = query.filter(Post.tags.any(Tag.name.ilike(f"%{search}%")))
+        for term in search.replace(",", " ").split():
+            query = query.filter(Post.tags.any(Tag.name.ilike(f"%{term}%")))
 
     posts = query.all()
     tag_counts = get_tag_counts(posts)
