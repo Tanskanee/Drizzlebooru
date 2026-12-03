@@ -67,6 +67,7 @@
 
             systemDark.addEventListener("change", updateLabel);
             updateLabel();
+            document.querySelector("nav").addEventListener("click", function (e) { if (e.target === this) location.href = "{{ url_for('home') }}"; });
         })();
     </script>
 </body>
